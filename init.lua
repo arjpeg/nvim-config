@@ -183,6 +183,7 @@ require('lazy').setup({
 
       -- Document existing key chains
       spec = {
+        { '<leader>r', group = '[R]obot (FRC)' },
         { '<leader>s', group = '[S]earch' },
         { '<leader>t', group = '[T]oggle' },
         { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } },
@@ -560,12 +561,16 @@ require('lazy').setup({
       local ensure_installed = vim.tbl_keys(servers or {})
       vim.list_extend(ensure_installed, {
         'stylua', -- Used to format Lua code
+        'jdtls', -- Java; started by `ftplugin/java.lua`, not by lspconfig
       })
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
       require('mason-lspconfig').setup {
         ensure_installed = {}, -- explicitly set to an empty table (Kickstart populates installs via mason-tool-installer)
         automatic_installation = false,
+        -- nvim-jdtls owns the jdtls lifecycle (one server per project), so
+        -- mason-lspconfig must not enable it a second time.
+        automatic_enable = { exclude = { 'jdtls' } },
         handlers = {
           function(server_name)
             local server = servers[server_name] or {}
@@ -705,12 +710,8 @@ require('lazy').setup({
       lazy = '💤 ',
     },
   },
-
-  {
-    'nvim-java/nvim-java',
-    config = function()
-      require('java').setup()
-      vim.lsp.enable 'jdtls'
-    end,
-  },
 })
+
+-- FRC build/deploy/vendordep commands. Registered after lazy so toggleterm,
+-- which the terminal side leans on, is on the runtimepath.
+require('custom.frc').setup()
